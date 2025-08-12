@@ -1,0 +1,19 @@
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+coverage/
+dist/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+.env
+.env.*
+!.env.example
+!.env.local.example
+.DS_Store
+Thumbs.db
+.vscode/

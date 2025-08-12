@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { supabase } from "@/lib/supabase";
+
+// GET /api/search?limit=40
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const limit = Number(searchParams.get("limit") ?? "40");
+  const q = (searchParams.get("q") ?? "").trim();
+
+  let query = supabase
+    .from("pins")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  // filtro simples por título (opcional)
+  if (q) query = query.ilike("title", `%${q}%`);
+
+  const { data, error } = await query;
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  // mapeia snake_case -> camelCase pro front
+  return NextResponse.json({
+    items: (data ?? []).map((p: any) => ({
+      id: p.id,
+      title: p.title,
+      imageUrl: p.image_url,
+      createdAt: p.created_at,
+    })),
+    nextCursor: null,
+    total: data?.length ?? 0,
+  });
+}
